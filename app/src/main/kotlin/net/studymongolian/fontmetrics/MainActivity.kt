@@ -2,36 +2,37 @@ package net.studymongolian.fontmetrics
 
 import android.graphics.Typeface
 import android.os.Bundle
-import android.view.ViewGroup
+import android.view.View
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
 import android.widget.CompoundButton
-import android.widget.TextView
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.graphics.Insets
+import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
-import androidx.recyclerview.widget.RecyclerView
 import net.studymongolian.fontmetrics.databinding.ActivityMainBinding
 
 class MainActivity : AppCompatActivity() {
 
     private val vm by viewModels<MainViewModel>()
-    private val vdb by lazy(LazyThreadSafetyMode.NONE) { ActivityMainBinding.inflate(layoutInflater).apply { vm = this@MainActivity.vm } }
+    private val vdb by lazy(LazyThreadSafetyMode.NONE) {
+        ActivityMainBinding.inflate(layoutInflater).apply { vm = this@MainActivity.vm }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         setContentView(vdb.root)
+        // Keep the initial focus away from the editors. Explicit taps still open the IME.
+        if (savedInstanceState == null) vdb.activityMain.requestFocus()
         applyWindowInsets()
+        setupFontPicker()
         setupMetricToggles()
         updateTextViews()
 
-        vdb.viewWindow.onInvalidate {
-            updateTextViews()
-        }
-
-        // initFontList()
+        vdb.viewWindow.onMetricsChanged = ::updateTextViews
     }
 
     private fun applyWindowInsets() {
@@ -41,7 +42,10 @@ class MainActivity : AppCompatActivity() {
         val initialPaddingBottom = vdb.activityMain.paddingBottom
 
         ViewCompat.setOnApplyWindowInsetsListener(vdb.activityMain) { view, windowInsets ->
-            val insets: Insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val insets = windowInsets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or
+                    WindowInsetsCompat.Type.ime()
+            )
             view.updatePadding(
                 left = initialPaddingLeft + insets.left,
                 top = initialPaddingTop + insets.top,
@@ -69,38 +73,34 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateTextViews() {
-        vdb.tvTop.text = "${vdb.viewWindow.fontMetrics.top}"
-        vdb.tvAscent.text = "${vdb.viewWindow.fontMetrics.ascent}"
-        vdb.tvBaseline.text = 0F.toString()
-        vdb.tvDescent.text = "${vdb.viewWindow.fontMetrics.descent}"
-        vdb.tvBottom.text = "${vdb.viewWindow.fontMetrics.bottom}"
-        vdb.tvBounds.text = "${vdb.viewWindow.textBounds.width()}, ${vdb.viewWindow.textBounds.height()}"
-        vdb.tvWidth.text = "${vdb.viewWindow.measuredTextWidth}"
-        vdb.tvLeading.text = "${vdb.viewWindow.fontMetrics.leading}"
+        val metrics = vdb.viewWindow.fontMetrics
+        val bounds = vdb.viewWindow.textBounds
+        vdb.tvTop.text = metrics.top.toString()
+        vdb.tvAscent.text = metrics.ascent.toString()
+        vdb.tvBaseline.text = 0f.toString()
+        vdb.tvDescent.text = metrics.descent.toString()
+        vdb.tvBottom.text = metrics.bottom.toString()
+        vdb.tvBounds.text = getString(R.string.metric_bounds_value, bounds.width(), bounds.height())
+        vdb.tvWidth.text = vdb.viewWindow.measuredTextWidth.toString()
+        vdb.tvLeading.text = metrics.leading.toString()
     }
 
-    private fun initFontList() {
-        vdb.fontList.adapter = object : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
-            val list = vm.getSystemFontFiles()
-
-            override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
-                val v = TextView(parent.context).apply {
-                    setPadding(0, 20, 0, 20)
+    private fun setupFontPicker() {
+        vdb.fontPicker.adapter = ArrayAdapter.createFromResource(
+            this, R.array.font_choices, android.R.layout.simple_spinner_item
+        ).apply { setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
+        vdb.fontPicker.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>, view: View?, position: Int, id: Long) {
+                val font = when (position) {
+                    1 -> ResourcesCompat.getFont(this@MainActivity, R.font.noto_sans)
+                    2 -> ResourcesCompat.getFont(this@MainActivity, R.font.noto_serif)
+                    3 -> ResourcesCompat.getFont(this@MainActivity, R.font.noto_sans_mono)
+                    else -> null
                 }
-                return object : RecyclerView.ViewHolder(v) {}
+                vdb.viewWindow.setTypeface(font ?: Typeface.DEFAULT)
             }
 
-            override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-                (holder.itemView as TextView).apply {
-                    text = list[position].name
-                    setOnClickListener {
-                        vdb.viewWindow.setTypeFace(Typeface.createFromFile(list[position]))
-                    }
-                }
-            }
-
-            override fun getItemCount() = list.size
+            override fun onNothingSelected(parent: AdapterView<*>) = Unit
         }
     }
-
 }

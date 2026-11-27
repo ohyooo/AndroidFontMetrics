@@ -25,6 +25,11 @@ android {
         targetCompatibility = JavaVersion.VERSION_21
     }
 
+    sourceSets.named("main") {
+        res.directories.add("../shared-fonts/src/main/res")
+        assets.directories.add("../shared-fonts/src/main/assets")
+    }
+
     buildFeatures {
         viewBinding = true
         dataBinding = true
@@ -35,5 +40,4 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.appcompat)
-    implementation(libs.androidx.recyclerview)
 }

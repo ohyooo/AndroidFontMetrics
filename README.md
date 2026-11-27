@@ -1,18 +1,29 @@
 # Android FontMetrics
-An Android app for measuring and testing FontMetrics
+
+An Android app for exploring how a font's metrics differ from the bounds of the text it draws.
 
 ![App preview](/Xi2UG.png?raw=true)
 
-This app was originally created and used for these Stack Overflow questions:
+## Try it
 
-- http://stackoverflow.com/questions/27631736/meaning-of-top-ascent-baseline-descent-bottom-and-leading-in-androids-font
-- http://stackoverflow.com/a/42091739/
+- Choose the system font, Noto Sans, Noto Serif, or Noto Sans Mono. The bundled fonts work offline.
+- Tap either input to edit the sample text or font size (in raw pixels). The keyboard stays hidden at launch.
+- Toggle a metric to show or hide its matching colored guide. Leading is shown as a value because it is spacing between lines, not a position on this single-line preview.
 
-I decided to put the project on GitHub to make it easier to experiment with, and also so that other people will improve it.
+Try comparing `H` and `g` at the same size: font metrics such as ascent and descent may stay the same, while the bounds around the drawn text change. “Measured width” is the distance from the text origin to where the next character would start; “Text bounds” is the enclosing rectangle of the actual text.
 
-## TODO
+## Build
 
-If you want to help, here are some improvements that are needed:
-- Color code the checkbox items and the lines in the custom view
-- Keyboard popping up when first entering app isn't necessary
-- Add a few custom (free) fonts and add an option to select different fonts.
+Use JDK 21 and the Android SDK Platform 37.2:
+
+```sh
+./gradlew :app:assembleDebug :app:lintDebug :app:bundleRelease
+```
+
+## Credits
+
+The app was originally created for these Stack Overflow discussions:
+- [Meaning of top, ascent, baseline, descent, bottom and leading](https://stackoverflow.com/questions/27631736/meaning-of-top-ascent-baseline-descent-bottom-and-leading-in-androids-font)
+- [Font metrics example](https://stackoverflow.com/a/42091739/)
+
+Noto Sans, Noto Serif, and Noto Sans Mono come from the [Noto project](https://github.com/notofonts/noto-fonts/tree/ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf) and are distributed under the [SIL Open Font License 1.1](shared-fonts/src/main/assets/licenses/noto-ofl.txt).

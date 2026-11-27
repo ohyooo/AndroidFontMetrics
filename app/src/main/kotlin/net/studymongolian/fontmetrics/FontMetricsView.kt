@@ -1,7 +1,11 @@
 package net.studymongolian.fontmetrics
 
 import android.content.Context
-import android.graphics.*
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Rect
+import android.graphics.Typeface
 import android.text.TextPaint
 import android.util.AttributeSet
 import android.view.View
@@ -9,7 +13,6 @@ import androidx.core.content.ContextCompat
 
 class FontMetricsView : View {
     private var mText = "My text line"
-    private var mTextSize = DEFAULT_FONT_SIZE_PX
 
     private val mAscentPaint = Paint().apply {
         color = ContextCompat.getColor(context, R.color.ascent)
@@ -49,19 +52,8 @@ class FontMetricsView : View {
 
     private val mTextPaint = TextPaint().apply {
         isAntiAlias = true
-        textSize = mTextSize.toFloat()
+        textSize = DEFAULT_FONT_SIZE_PX.toFloat()
         color = Color.BLACK
-    }
-
-    private val mLinePaint = Paint().apply {
-        color = Color.RED
-        strokeWidth = STROKE_WIDTH
-    }
-
-    private val mRectPaint = Paint().apply {
-        color = Color.BLACK
-        strokeWidth = STROKE_WIDTH
-        style = Paint.Style.STROKE
     }
 
     private val mBounds = Rect()
@@ -85,29 +77,25 @@ class FontMetricsView : View {
 
     val measuredTextWidth: Float get() = mTextPaint.measureText(mText)
 
-    private var onInvalidateBlock: () -> Unit = {}
+    var onMetricsChanged: (() -> Unit)? = null
 
     constructor(context: Context?) : super(context)
     constructor(context: Context?, attrs: AttributeSet?) : super(context, attrs)
     constructor(context: Context?, attrs: AttributeSet?, defStyleAttr: Int) : super(context, attrs, defStyleAttr)
     constructor(context: Context?, attrs: AttributeSet?, defStyleAttr: Int, defStyleRes: Int) : super(context, attrs, defStyleAttr, defStyleRes)
 
-    // setters
     fun setText(text: String?) {
-        mText = text.orEmpty()
-        invalidate()
-        requestLayout()
-    }
-
-    fun setTextSizeInPixels(pixels: Int) {
-        mTextSize = pixels
-        mTextPaint.textSize = mTextSize.toFloat()
-        invalidate()
-        requestLayout()
+        val next = text.orEmpty()
+        if (mText == next) return
+        mText = next
+        metricsChanged()
     }
 
     fun setSize(size: String?) {
-        size?.toIntOrNull()?.let(::setTextSizeInPixels)
+        val pixels = size?.toIntOrNull()?.takeIf { it > 0 }?.toFloat() ?: return
+        if (mTextPaint.textSize == pixels) return
+        mTextPaint.textSize = pixels
+        metricsChanged()
     }
 
     fun setTopVisible(isVisible: Boolean) {
@@ -145,18 +133,15 @@ class FontMetricsView : View {
         invalidate()
     }
 
-    fun setTypeFace(tf: Typeface) {
-        mTextPaint.typeface = tf
+    fun setTypeface(typeface: Typeface) {
+        if (mTextPaint.typeface == typeface) return
+        mTextPaint.typeface = typeface
+        metricsChanged()
+    }
+
+    private fun metricsChanged() {
         invalidate()
-    }
-
-    fun onInvalidate(block: () -> Unit) {
-        onInvalidateBlock = block
-    }
-
-    override fun invalidate() {
-        super.invalidate()
-        onInvalidateBlock()
+        onMetricsChanged?.invoke()
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -168,94 +153,39 @@ class FontMetricsView : View {
         val contentHeight = contentBottom - contentTop
         val baseline = contentTop + (contentHeight - (fontMetrics.bottom - fontMetrics.top)) / 2f - fontMetrics.top
 
-        var startX = paddingLeft.toFloat()
-        var startY = baseline
-        var stopX = (width - paddingRight).toFloat()
-        var stopY = baseline
+        val left = paddingLeft.toFloat()
+        val right = (width - paddingRight).toFloat()
 
-        // draw text
-        canvas.drawText(mText, startX, startY, mTextPaint) // x=0, y=0
+        canvas.drawText(mText, left, baseline, mTextPaint)
 
-        // draw lines
-        startX = paddingLeft.toFloat()
-        if (mIsTopVisible) {
-            startY = baseline + fontMetrics.top
-            stopY = startY
-            canvas.drawLine(startX, startY, stopX, stopY, mTopPaint)
-        }
-        if (mIsAscentVisible) {
-            startY = baseline + fontMetrics.ascent
-            stopY = startY
-            canvas.drawLine(startX, startY, stopX, stopY, mAscentPaint)
-        }
-        if (mIsBaselineVisible) {
-            startY = baseline
-            stopY = startY
-            canvas.drawLine(startX, startY, stopX, stopY, mBaselinePaint)
-        }
-        if (mIsDescentVisible) {
-            startY = baseline + fontMetrics.descent
-            stopY = startY
-            canvas.drawLine(startX, startY, stopX, stopY, mDescentPaint)
-        }
-        if (mIsBottomVisible) {
-            startY = baseline + fontMetrics.bottom
-            stopY = startY
-            canvas.drawLine(startX, startY, stopX, stopY, mBottomPaint)
-        }
+        if (mIsTopVisible) drawMetric(canvas, left, right, baseline + fontMetrics.top, mTopPaint)
+        if (mIsAscentVisible) drawMetric(canvas, left, right, baseline + fontMetrics.ascent, mAscentPaint)
+        if (mIsBaselineVisible) drawMetric(canvas, left, right, baseline, mBaselinePaint)
+        if (mIsDescentVisible) drawMetric(canvas, left, right, baseline + fontMetrics.descent, mDescentPaint)
+        if (mIsBottomVisible) drawMetric(canvas, left, right, baseline + fontMetrics.bottom, mBottomPaint)
         if (mIsBoundsVisible) {
-            mTextPaint.getTextBounds(mText, 0, mText.length, mBounds)
-            val dx = paddingLeft.toFloat()
+            val bounds = textBounds
             canvas.drawRect(
-                mBounds.left + dx,
-                baseline + mBounds.top,
-                mBounds.right + dx,
-                baseline + mBounds.bottom,
+                bounds.left + left, baseline + bounds.top,
+                bounds.right + left, baseline + bounds.bottom,
                 mTextBoundsPaint
             )
         }
         if (mIsWidthVisible) {
-            val width = mTextPaint.measureText(mText)
-
-            mTextPaint.getTextBounds(mText, 0, mText.length, mBounds)
-
-            startX = paddingLeft + mBounds.left - (width - mBounds.width()) / 2
-            stopX = startX
-            startY = contentTop
-            stopY = contentBottom
-            canvas.drawLine(startX, startY, stopX, stopY, mMeasuredWidthPaint)
-
-            startX = startX + width
-            stopX = startX
-            canvas.drawLine(startX, startY, stopX, stopY, mMeasuredWidthPaint)
+            // Advance width is measured from the text origin, not from the glyph bounding box.
+            val end = left + measuredTextWidth
+            canvas.drawLine(left, contentTop, left, contentBottom, mMeasuredWidthPaint)
+            canvas.drawLine(end, contentTop, end, contentBottom, mMeasuredWidthPaint)
         }
     }
 
-    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        var width = 200
-        var height = 200
-        val widthMode = MeasureSpec.getMode(widthMeasureSpec)
-        val widthRequirement = MeasureSpec.getSize(widthMeasureSpec)
-        if (widthMode == MeasureSpec.EXACTLY) {
-            width = widthRequirement
-        } else if (widthMode == MeasureSpec.AT_MOST && width > widthRequirement) {
-            width = widthRequirement
-        }
-        val heightMode = MeasureSpec.getMode(heightMeasureSpec)
-        val heightRequirement = MeasureSpec.getSize(heightMeasureSpec)
-        if (heightMode == MeasureSpec.EXACTLY) {
-            height = heightRequirement
-        } else if (heightMode == MeasureSpec.AT_MOST && height > heightRequirement) {
-            height = heightRequirement
-        }
-        setMeasuredDimension(width, height)
+    private fun drawMetric(canvas: Canvas, left: Float, right: Float, y: Float, paint: Paint) {
+        canvas.drawLine(left, y, right, y, paint)
     }
 
     companion object {
-        const val DEFAULT_FONT_SIZE_PX = 200
+        const val DEFAULT_FONT_SIZE_PX = 50
 
-        //private static final int PURPLE = Color.parseColor("#9315db");
-        //private static final int ORANGE = Color.parseColor("#ff8a00");
         private const val STROKE_WIDTH = 5.0F
     }
 }

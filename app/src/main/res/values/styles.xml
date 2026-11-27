@@ -1,35 +1,29 @@
 <resources>
-
-    <!-- Base application theme. -->
     <style name="AppTheme" parent="Theme.AppCompat">
-        <!-- Customize your theme here. -->
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
         <item name="colorAccent">@color/colorAccent</item>
     </style>
-    
-    <style name="Theme.AppCompat.CheckBoxAscent">
-        <item name="colorControlActivated">@color/ascent</item>
-    </style>
 
-
-    <style name="Theme.AppCompat.CheckboxTop">
+    <style name="MetricTop">
         <item name="colorControlActivated">@color/top</item>
     </style>
-    <style name="Theme.AppCompat.CheckboxBaseline">
+    <style name="MetricAscent">
+        <item name="colorControlActivated">@color/ascent</item>
+    </style>
+    <style name="MetricBaseline">
         <item name="colorControlActivated">@color/baseline</item>
     </style>
-    <style name="Theme.AppCompat.CheckboxDescent">
+    <style name="MetricDescent">
         <item name="colorControlActivated">@color/descent</item>
     </style>
-    <style name="Theme.AppCompat.CheckboxBottom">
+    <style name="MetricBottom">
         <item name="colorControlActivated">@color/bottom</item>
     </style>
-    <style name="Theme.AppCompat.MeasuerdWidth">
+    <style name="MetricWidth">
         <item name="colorControlActivated">@color/measured_width</item>
     </style>
-    <style name="Theme.AppCompat.TextBounds">
+    <style name="MetricBounds">
         <item name="colorControlActivated">@color/text_bounds</item>
     </style>
-
 </resources>

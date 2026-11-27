@@ -1,3 +1,22 @@
 <resources>
     <string name="app_name">FontMetrics</string>
+    <string name="sample_text_hint">Sample text</string>
+    <string name="font_size_hint">Size (px)</string>
+    <string name="font_family">Font family</string>
+    <string name="metric_top">Top</string>
+    <string name="metric_ascent">Ascent</string>
+    <string name="metric_baseline">Baseline</string>
+    <string name="metric_descent">Descent</string>
+    <string name="metric_bottom">Bottom</string>
+    <string name="metric_width">Measured width</string>
+    <string name="metric_bounds">Text bounds</string>
+    <string name="metric_leading">Leading</string>
+    <string name="metric_bounds_value">%1$d, %2$d</string>
+
+    <string-array name="font_choices">
+        <item>System default</item>
+        <item>Noto Sans</item>
+        <item>Noto Serif</item>
+        <item>Noto Sans Mono</item>
+    </string-array>
 </resources>

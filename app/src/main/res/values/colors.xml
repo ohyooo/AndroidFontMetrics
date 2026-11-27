@@ -4,16 +4,12 @@
     <color name="colorPrimaryDark">#303F9F</color>
     <color name="colorAccent">#FF4081</color>
 
-    <!-- Font Metrics-->
-    <color name="ascent">#21ff12</color>
-
-
-    <color name="top">#ff1b01</color>
-    <color name="baseline">#ac1230</color>
-    <color name="descent">#04f</color>
-    <color name="bottom">#78129f</color>
-    <color name="measured_width">#bc12ff</color>
-    <color name="text_bounds">#b17290</color>
-
-
+    <!-- Used by both the checkbox and its corresponding guide on the white preview. -->
+    <color name="top">#D3432C</color>
+    <color name="ascent">#258433</color>
+    <color name="baseline">#754CB4</color>
+    <color name="descent">#236ECA</color>
+    <color name="bottom">#9C517A</color>
+    <color name="measured_width">#947009</color>
+    <color name="text_bounds">#007F82</color>
 </resources>
