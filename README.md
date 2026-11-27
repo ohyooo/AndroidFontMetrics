@@ -27,3 +27,9 @@ The app was originally created for these Stack Overflow discussions:
 - [Font metrics example](https://stackoverflow.com/a/42091739/)
 
 Noto Sans, Noto Serif, and Noto Sans Mono come from the [Noto project](https://github.com/notofonts/noto-fonts/tree/ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf) and are distributed under the [SIL Open Font License 1.1](shared-fonts/src/main/assets/licenses/noto-ofl.txt).
+
+## Compose demo
+
+Run the `composeApp` configuration in Android Studio, or use `./gradlew :composeApp:assembleDebug`. It installs separately from the original View app. The View version takes raw px; Compose takes sp and reports its measured results in px. The Compose demo requires Android 7.0 (API 24) or newer.
+
+The Compose demo separates the text layout and line boxes from the baselines and visible glyph bounds. Change the font, font size, and line height, then toggle font padding and outer line-height trimming to see which measurements change. See [Compose paragraph styling](https://developer.android.com/develop/ui/compose/text/style-paragraph#adjust-line-height-and-padding).

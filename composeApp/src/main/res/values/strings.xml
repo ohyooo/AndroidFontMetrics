@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FontMetrics Compose</string>
+    <string name="heading">Compose text metrics</string>
+    <string name="sample">Sample text</string>
+    <string name="font">Font</string>
+    <string name="font_default">System default</string>
+    <string name="font_noto_sans">Noto Sans</string>
+    <string name="font_noto_serif">Noto Serif</string>
+    <string name="font_noto_mono">Noto Sans Mono</string>
+    <string name="font_picker">%1$s: %2$s</string>
+    <string name="font_size">Font size</string>
+    <string name="font_size_value">%1$s: %2$d sp</string>
+    <string name="line_height">Line height</string>
+    <string name="line_height_custom">Set a custom line height</string>
+    <string name="line_height_value">%1$s: %2$.2f em</string>
+    <string name="include_padding">Include font padding</string>
+    <string name="trim">Trim extra first/last line spacing</string>
+    <string name="trim_disabled">Trim requires custom line height and font padding off.</string>
+    <string name="legend_layout">Layout box</string>
+    <string name="legend_lines">Line top / bottom</string>
+    <string name="legend_baselines">Baselines</string>
+    <string name="legend_ink">Ink bounds</string>
+    <string name="layout_value">Layout: %1$d × %2$d px</string>
+    <string name="ink_value">Ink bounds: %1$d × %2$d px</string>
+    <string name="ink_empty">Ink bounds: no visible ink</string>
+    <string name="ink_too_large">Ink bounds: preview is too large to measure</string>
+    <string name="line_value">Line %1$d: height %2$.1f px, baseline y %3$.1f px</string>
+    <string name="measurement_note">Ink is the enclosing box of painted pixels from the same layout, sampled offscreen. Offscreen sampling and screen antialiasing can differ.</string>
+    <string name="truncation_note">The preview only measures the displayed lines (up to four).</string>
+</resources>

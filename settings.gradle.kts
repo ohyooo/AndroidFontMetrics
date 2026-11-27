@@ -22,3 +22,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "AndroidFontMetrics"
 include(":app")
+include(":composeApp")
